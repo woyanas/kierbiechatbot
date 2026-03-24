@@ -1,18 +1,14 @@
 # Kierbie Chatbot
 
-Kierbie Chatbot adalah produk buatan Indonesia berbasis Laravel dan BotMan yang menyediakan dua layanan utama:
-1. **Pencarian Hadits:** Mencari dan menampilkan hadits berdasarkan kitab dan nomor menggunakan integrasi API Hadits.
-2. **Booking Layanan Perbaikan:** Membantu pengguna melakukan booking untuk perbaikan HP, Laptop, dan PC.
+Kierbie Chatbot adalah produk buatan Indonesia berbasis Laravel dan BotMan yang merupakan platform Chatbot B2C yang berfokus pada:
+1. **Booking Layanan Perbaikan:** Membantu pengguna melakukan booking untuk perbaikan perangkat seperti HP, Laptop, dan PC.
 
 Bot ini dapat dihubungkan ke berbagai platform messaging, termasuk Telegram, melalui library [BotMan](https://botman.io/).
 
 ## Fitur Utama
 
-- **Pencarian Hadits (`/islam`, `/hadist`, `/muslim`, `/kitab`)**
-  Pilih salah satu dari 6 Kitab utama (Bukhari, Muslim, Abu Daud, Tirmidzi, Nasai, Ibnu Majah), masukkan nomor hadits, dan bot akan merespon dengan text arab, terjemahan Indonesia, dan judul pembahasan.
-
 - **Pemesanan Layanan Servis (`/hai`, `/halo`)**
-  Minta user mengisi Nama, Email, dan No. HP. Selanjutnya, tanyakan jenis perangkat (HP, Laptop, PC) dan bot akan mengeluarkan ringkasan pesanan.
+  Minta user mengisi Nama, Email, dan No. HP. Selanjutnya, tanyakan jenis perangkat (HP, Laptop, PC) dan bot akan mengeluarkan ringkasan pesanan untuk melakukan booking servis perbaikan.
 
 - **Informasi / Bantuan (`/tentang`, `/lapor`)**
   Informasi seputar penciptaan bot dan kemana user dapat melaporkan bug (pakarbitcoin@gmail.com).
@@ -68,7 +64,6 @@ Bot ini dapat dihubungkan ke berbagai platform messaging, termasuk Telegram, mel
 
 - `app/Http/Controllers/BotManController.php` - Endpoint utama penerima webhook dan routing perintah `hears`.
 - `app/Conversations/` - Berisi class-class untuk alur percakapan:
-  - `ExampleConversation.php`: Logika untuk pencarian hadits.
   - `IntroductionConversation.php`: Menanyakan Nama, Email, dan HP.
   - `SelectServiceConversation.php`: Memilih layanan servis.
   - `BookingConversation.php`: Menampilkan ringkasan pesanan.

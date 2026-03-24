@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use BotMan\BotMan\BotMan;
-use App\Conversations\ExampleConversation;
 use App\Conversations\IntroductionConversation;
 use BotMan\BotMan\Cache\LaravelCache;
 use BotMan\BotMan\BotManFactory;
@@ -40,21 +39,10 @@ class BotManController extends Controller
 
         $botman = BotManFactory::create($config, new LaravelCache());
  
-        $botman->hears('(?i).*(islam|hadist|muslim).*', function (BotMan $bot) {
-            $user = $bot->getUser();
-            $firstName = $user->getFirstName() ?: 'Kawan';
-            $bot->reply('Assalamualaikum '.$firstName.', Selamat Datang di Kierbie Chatbot!.');
-            $bot->startConversation(new ExampleConversation());
-        })->stopsConversation();
-
         $botman->hears('(?i).*(oke|sip|okay|ok|okee|siip|siap).*', function (BotMan $bot) {
             $bot->reply('Baiklah.');
         })->stopsConversation();
  
-        $botman->hears('(?i).*(kitab).*', function (BotMan $bot) {
-            $bot->startConversation(new ExampleConversation());
-        })->stopsConversation();
-
         $botman->hears('(?i).*(hai|halo|hello).*', function (BotMan $bot) {
             $bot->startConversation(new IntroductionConversation());
         })->stopsConversation();
@@ -64,7 +52,7 @@ class BotManController extends Controller
         })->stopsConversation();
  
         $botman->hears('(?i).*(tentang|about).*', function (BotMan $bot) {
-            $bot->reply('Kierbie Chatbot adalah produk buatan Indonesia. Mohon maaf jika server terasa lambat, karena menggunakan free hosting dari Ngrok. Data hadits didapatkan dari https://s.id/zXj6S.');
+            $bot->reply('Kierbie Chatbot adalah produk buatan Indonesia. Layanan kami fokus pada booking servis untuk HP, Laptop, dan PC. Mohon maaf jika server terasa lambat, karena menggunakan free hosting dari Ngrok.');
         })->stopsConversation();
  
         $botman->listen();
