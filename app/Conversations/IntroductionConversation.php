@@ -1,65 +1,90 @@
 <?php
- 
+
 namespace App\Conversations;
- 
-use Illuminate\Foundation\Inspiring;
+
+use Illuminate\Support\Facades\Validator;
 use BotMan\BotMan\Messages\Incoming\Answer;
-use BotMan\BotMan\Messages\Outgoing\Question;
-use BotMan\BotMan\Messages\Outgoing\Actions\Button;
 use BotMan\BotMan\Messages\Conversations\Conversation;
-use BotMan\BotMan\Messages\Outgoing\Question as BotManQuestion;
-use BotMan\BotMan\Messages\Incoming\Answer as BotManAnswer;
- 
- 
+
 class IntroductionConversation extends Conversation
 {
+    /**
+     * Ask the user for their name.
+     *
+     * @return void
+     */
     public function askName()
     {
         $this->ask('Siapa nama kamu?', function (Answer $answer) {
+            $name = $answer->getText();
             $this->bot->userStorage()->save([
-                'name' => $answer->getText(),
+                'name' => $name,
             ]);
-            $this->say('Halo ' . $answer->getText());
-            $this->askMobile();
+            $this->say('Halo ' . $name);
+            $this->askEmail();
         });
     }
 
+    /**
+     * Ask the user for their email.
+     *
+     * @return void
+     */
     public function askEmail()
     {
-        $this->ask('apa nama alamat emailmu?', function (Answer $answer) {
-            
-            $validator = Validator::make(['email' => $answer->getText()], ['email' => 'email']);
+        $this->ask('Apa alamat emailmu?', function (Answer $answer) {
+            $email = $answer->getText();
+
+            // Validate the email format
+            $validator = Validator::make(['email' => $email], [
+                'email' => 'required|email'
+            ]);
             
             if ($validator->fails()) {
-                return $this->repeat('Email yang anda masukkan tidak valid');
+                return $this->repeat('Email yang kamu masukkan tidak valid. Silakan coba lagi.');
             }
             
             $this->bot->userStorage()->save([
-                'email' => $answer->getText(),
+                'email' => $email,
             ]);
             
             $this->askMobile();
         });
     }
     
+    /**
+     * Ask the user for their mobile number.
+     *
+     * @return void
+     */
     public function askMobile()
     {
-        $this->ask('berapa nomor telepon kamu?', function (Answer $answer) {
+        $this->ask('Berapa nomor telepon kamu?', function (Answer $answer) {
+            $mobile = $answer->getText();
+
+            // Optional: Add simple validation for phone number
+            if (!preg_match('/^[0-9\-\+\s\(\)]+$/', $mobile) || strlen($mobile) < 9) {
+                return $this->repeat('Nomor telepon tidak valid. Silakan masukkan nomor yang benar.');
+            }
+
             $this->bot->userStorage()->save([
-                'mobile' => $answer->getText(),
+                'mobile' => $mobile,
             ]);
-            $this->say('Terimakasih');
-            // move to another conversation
+
+            $this->say('Terima kasih. Data kamu sudah kami simpan.');
+
+            // Move to another conversation
             $this->bot->startConversation(new SelectServiceConversation());
         });
     }
 
+    /**
+     * Start the conversation sequence.
+     *
+     * @return void
+     */
     public function run()
     {
-        //$this->askHadits();
-        //$this->cariLagi();
         $this->askName();
-        //$this->askEmail();
-        //$this->askMobile();
     }
 }

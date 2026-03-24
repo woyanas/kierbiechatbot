@@ -2,33 +2,35 @@
 
 namespace App\Conversations;
 
-use Illuminate\Foundation\Inspiring;
-use BotMan\BotMan\Messages\Incoming\Answer;
-use BotMan\BotMan\Messages\Outgoing\Question;
-use BotMan\BotMan\Messages\Outgoing\Actions\Button;
 use BotMan\BotMan\Messages\Conversations\Conversation;
-use BotMan\BotMan\Messages\Outgoing\Question as BotManQuestion;
-use BotMan\BotMan\Messages\Incoming\Answer as BotManAnswer;
-
 
 class BookingConversation extends Conversation
 {
+    /**
+     * Confirm the booking with the user.
+     *
+     * @return void
+     */
     public function confirmBooking()
     {
-        $user = $this->bot->userStorage()->find();
-        $message = '---------------------------- <br>';
-        $message .= 'Nama : ' . $user->get('name') . '<br>';
-        //$message .= 'Email : ' . $user->get('email') . '<br>';
-        $message .= 'No HP : ' . $user->get('mobile') . '<br>';
-        $message .= 'Layanan : ' . $user->get('service') . '<br>';
-        //$message .= 'Tanggal : ' . $user->get('date') . '<br>';
-        //$message .= 'Waktu : ' . $user->get('time') . '<br>';
-        $this->say('Terimakasih, telah memilih layanan kami. Berikut detail layanan yang anda pesan : <br>' . $message);
+        // Retrieve the data saved in the user's storage
+        $userStorage = $this->bot->userStorage()->find();
+
+        // Prepare the confirmation message using newline characters for better display
+        $message = "----------------------------\n";
+        $message .= "Nama    : " . $userStorage->get('name') . "\n";
+        $message .= "Email   : " . $userStorage->get('email') . "\n";
+        $message .= "No HP   : " . $userStorage->get('mobile') . "\n";
+        $message .= "Layanan : " . $userStorage->get('service') . "\n";
+        $message .= "----------------------------\n";
+
+        $this->say("Terima kasih telah memilih layanan kami! Berikut detail pesanan yang kamu masukkan:\n\n" . $message);
     }
+
     /**
      * Start the conversation.
      *
-     * @return mixed
+     * @return void
      */
     public function run()
     {

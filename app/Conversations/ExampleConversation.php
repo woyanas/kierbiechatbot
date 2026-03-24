@@ -1,28 +1,31 @@
 <?php
- 
+
 namespace App\Conversations;
- 
-use Illuminate\Foundation\Inspiring;
+
 use BotMan\BotMan\Messages\Incoming\Answer;
 use BotMan\BotMan\Messages\Outgoing\Question;
 use BotMan\BotMan\Messages\Outgoing\Actions\Button;
 use BotMan\BotMan\Messages\Conversations\Conversation;
-use BotMan\BotMan\Messages\Outgoing\Question as BotManQuestion;
-use BotMan\BotMan\Messages\Incoming\Answer as BotManAnswer;
- 
- 
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+
 class ExampleConversation extends Conversation
 {
-    protected $kitab = 'muslim';
     /**
-     * First question
+     * @var string
      */
-    
+    protected $kitab = 'muslim';
+
+    /**
+     * Ask the user to select a Hadith book.
+     *
+     * @return \BotMan\BotMan\BotMan
+     */
     public function askHadits()
     {
         $question = Question::create("Silahkan pilih kitab yang ingin dicari.")
             ->fallback('Unable to ask question')
-            ->callbackId('ask_reason')
+            ->callbackId('ask_hadith_book')
             ->addButtons([
                 Button::create('HR. Abu Daud')->value('dawud'),
                 Button::create('HR. Bukhari')->value('bukhari'),
@@ -31,78 +34,104 @@ class ExampleConversation extends Conversation
                 Button::create('HR. Nasai')->value('nasai'),
                 Button::create('HR. Tirmidzi')->value('tirmidzi'),
             ]);
- 
+
         return $this->ask($question, function (Answer $answer) {
             if ($answer->isInteractiveMessageReply()) {
-                switch ($answer->getValue()) {
-                    case 'dawud':
-                        $this->kitab = 'dawud';
-                        $this->jawabanNya('HR. Abu Daud');
-                        break;
-                    case 'bukhari':
-                        $this->kitab = 'bukhari';
-                        $this->jawabanNya('HR. Bukhari');
-                        break;
-                    case 'majah':
-                        $this->kitab = 'majah';
-                        $this->jawabanNya('HR. Ibnu Majah');
-                        break;
-                    case 'muslim':
-                        $this->kitab = 'muslim';
-                        $this->jawabanNya('HR. Muslim');
-                        break;
-                    case 'nasai':
-                        $this->kitab = 'nasai';
-                        $this->jawabanNya('HR. Nasai');
-                        break;
-                    case 'tirmidzi':
-                        $this->kitab = 'tirmidzi';
-                        $this->jawabanNya('HR. Tirmidzi');
-                        break;
- 
-                    default:
-                        # code...
-                       break;
+                $books = [
+                    'dawud'    => 'HR. Abu Daud',
+                    'bukhari'  => 'HR. Bukhari',
+                    'majah'    => 'HR. Ibnu Majah',
+                    'muslim'   => 'HR. Muslim',
+                    'nasai'    => 'HR. Nasai',
+                    'tirmidzi' => 'HR. Tirmidzi',
+                ];
+
+                $value = $answer->getValue();
+
+                if (array_key_exists($value, $books)) {
+                    $this->kitab = $value;
+                    $this->jawabanNya($books[$value]);
                 }
- 
+            } else {
+                // If they typed something instead of clicking
+                $this->say('Silahkan klik salah satu tombol di atas.');
+                $this->askHadits();
             }
         });
     }
- 
+
+    /**
+     * Ask the user for the Hadith number and fetch the data.
+     *
+     * @param string $tokoh The name of the Hadith book/author
+     * @return \BotMan\BotMan\BotMan
+     */
     public function jawabanNya($tokoh)
     {
-        $this->ask('Kamu memilih kitab dari '.$tokoh.'. Silahkan masukkan nomor hadits yang ingin dicari.', function (Answer $answer) {
+        return $this->ask('Kamu memilih kitab dari '.$tokoh.'. Silahkan masukkan nomor hadits yang ingin dicari.', function (Answer $answer) {
             $no = $answer->getText();
-            // echo $no;
-            $hasil=$this->getData($this->kitab, $no);
-            $jawaban = sprintf("Hadits menjelaskan tentang: ".$hasil[3].". \r\t\n\n ".$hasil[0]."\r\t\n\n ".$hasil[1]);
-            // $this->say('Hadits menjelaskan tentang: '.$hasil[3]);
-            // $this->say($hasil[0]);
-            $this->say($jawaban);
-            if ($hasil[2]==true) {
-                $this->say('Silahkan laporkan permasalahan ini dengan menu /lapor .');
+
+            if (!is_numeric($no)) {
+                $this->say('Mohon masukkan nomor hadits dalam bentuk angka.');
+                return $this->jawabanNya($this->kitab); // Keep asking
+            }
+
+            $this->say('Sedang mencari hadits...');
+
+            $hasil = $this->getData($this->kitab, $no);
+
+            [$arab, $id, $isError, $judul] = $hasil;
+
+            if ($isError) {
+                $this->say($arab . "\n\n" . $id);
+                $this->say('Silahkan laporkan permasalahan ini dengan menu /lapor.');
+            } else {
+                $jawaban = sprintf("Hadits menjelaskan tentang: %s.\n\n%s\n\n%s", $judul, $arab, $id);
+                $this->say($jawaban);
             }
         });
     }
- 
+
+    /**
+     * Fetch Hadith data from the API.
+     *
+     * @param string $kitab
+     * @param string|int $no
+     * @return array
+     */
     public function getData($kitab, $no)
     {
         try {
-            $str='https://scrape-fastapi.herokuapp.com/hadits/?tokoh='.$kitab.'&no='.$no;
-            // $str='https://hadits-api-zhirrr.vercel.app/books/'.$kitab.'/'.$no;
-            $dt = json_decode(file_get_contents($str));
-            return [$dt->data->contents->arab, $dt->data->contents->id, false, $dt->data->contents->judul];
-        } catch (\Throwable $th) {
-            return ["Something went wrong 😯️","Sepertinya ada masalah.🧐️", true];
+            $url = "https://scrape-fastapi.herokuapp.com/hadits/?tokoh={$kitab}&no={$no}";
+
+            // Use Laravel's HTTP client for better error handling and timeout
+            $response = Http::timeout(10)->get($url);
+
+            if ($response->successful() && $response->json('data.contents')) {
+                $contents = $response->json('data.contents');
+                return [
+                    $contents['arab'] ?? '',
+                    $contents['id'] ?? '',
+                    false,
+                    $contents['judul'] ?? 'Tidak ada judul'
+                ];
+            }
+
+            Log::warning("Hadith API returned non-success response: {$response->status()} - {$response->body()}");
+            return ["Something went wrong 😯️", "Sepertinya data tidak ditemukan atau ada masalah server.🧐️", true, ""];
+        } catch (\Exception $th) {
+            Log::error("Hadith API Exception: " . $th->getMessage());
+            return ["Something went wrong 😯️", "Sepertinya ada masalah koneksi.🧐️", true, ""];
         }
- 
     }
+
     /**
-     * Start the conversation
+     * Start the conversation.
+     *
+     * @return void
      */
     public function run()
     {
         $this->askHadits();
-        // $this->cariLagi();
     }
 }
