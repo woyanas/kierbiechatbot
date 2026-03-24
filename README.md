@@ -1,64 +1,79 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400"></a></p>
+# Kierbie Chatbot
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Kierbie Chatbot adalah produk buatan Indonesia berbasis Laravel dan BotMan yang menyediakan dua layanan utama:
+1. **Pencarian Hadits:** Mencari dan menampilkan hadits berdasarkan kitab dan nomor menggunakan integrasi API Hadits.
+2. **Booking Layanan Perbaikan:** Membantu pengguna melakukan booking untuk perbaikan HP, Laptop, dan PC.
 
-## About Laravel
+Bot ini dapat dihubungkan ke berbagai platform messaging, termasuk Telegram, melalui library [BotMan](https://botman.io/).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Pencarian Hadits (`/islam`, `/hadist`, `/muslim`, `/kitab`)**
+  Pilih salah satu dari 6 Kitab utama (Bukhari, Muslim, Abu Daud, Tirmidzi, Nasai, Ibnu Majah), masukkan nomor hadits, dan bot akan merespon dengan text arab, terjemahan Indonesia, dan judul pembahasan.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Pemesanan Layanan Servis (`/hai`, `/halo`)**
+  Minta user mengisi Nama, Email, dan No. HP. Selanjutnya, tanyakan jenis perangkat (HP, Laptop, PC) dan bot akan mengeluarkan ringkasan pesanan.
 
-## Learning Laravel
+- **Informasi / Bantuan (`/tentang`, `/lapor`)**
+  Informasi seputar penciptaan bot dan kemana user dapat melaporkan bug (pakarbitcoin@gmail.com).
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Persyaratan Sistem
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 1500 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP ^7.3 | ^8.0
+- Composer
 
-## Laravel Sponsors
+## Instalasi & Konfigurasi
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+1. **Clone repository ini:**
+   ```bash
+   git clone <url-repo-ini>
+   cd <folder-repo>
+   ```
 
-### Premium Partners
+2. **Install dependensi melalui Composer:**
+   ```bash
+   composer install
+   ```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[CMS Max](https://www.cmsmax.com/)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
+3. **Salin file `.env.example` menjadi `.env`:**
+   ```bash
+   cp .env.example .env
+   ```
 
-## Contributing
+4. **Generate Application Key:**
+   ```bash
+   php artisan key:generate
+   ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+5. **Konfigurasi Token Telegram:**
+   Buka file `.env` kamu, dan tambahkan baris berikut di paling bawah. Masukkan Token API dari BotFather Telegram milikmu.
+   ```env
+   TELEGRAM_TOKEN=123456789:ABCdefGHIjklMNOpqrSTUvwxYZ
+   ```
 
-## Code of Conduct
+6. **Jalankan Server:**
+   ```bash
+   php artisan serve
+   ```
+   *Catatan:* Karena Telegram membutuhkan URL `https://` yang valid untuk webhook, kamu perlu mengekspos localhost kamu menggunakan alat seperti **Ngrok**:
+   ```bash
+   ngrok http 8000
+   ```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+7. **Set Webhook Telegram (Opsional):**
+   Kamu bisa memanggil endpoint API telegram untuk set webhook kamu ke URL ngrok kamu. Contoh:
+   `https://api.telegram.org/bot<TOKEN_KAMU>/setWebhook?url=https://<URL_NGROK_KAMU>/botman`
 
-## Security Vulnerabilities
+## Struktur Kode yang Relevan
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+- `app/Http/Controllers/BotManController.php` - Endpoint utama penerima webhook dan routing perintah `hears`.
+- `app/Conversations/` - Berisi class-class untuk alur percakapan:
+  - `ExampleConversation.php`: Logika untuk pencarian hadits.
+  - `IntroductionConversation.php`: Menanyakan Nama, Email, dan HP.
+  - `SelectServiceConversation.php`: Memilih layanan servis.
+  - `BookingConversation.php`: Menampilkan ringkasan pesanan.
+- `routes/botman.php` & `routes/web.php` - File pendefinisi URL routes `/botman`.
 
-## License
+## Kontribusi dan Laporan Bug
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Jika menemukan error, gunakan command `/lapor` di bot atau kirim email ke `pakarbitcoin@gmail.com`. Terimakasih!

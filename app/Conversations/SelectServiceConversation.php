@@ -2,16 +2,18 @@
 
 namespace App\Conversations;
 
-use Illuminate\Foundation\Inspiring;
 use BotMan\BotMan\Messages\Incoming\Answer;
 use BotMan\BotMan\Messages\Outgoing\Question;
 use BotMan\BotMan\Messages\Outgoing\Actions\Button;
 use BotMan\BotMan\Messages\Conversations\Conversation;
-use BotMan\BotMan\Messages\Outgoing\Question as BotManQuestion;
-use BotMan\BotMan\Messages\Incoming\Answer as BotManAnswer;
 
 class SelectServiceConversation extends Conversation
 {
+    /**
+     * Ask the user which service they are looking for.
+     *
+     * @return \BotMan\BotMan\BotMan
+     */
     public function askService()
     {
         $question = Question::create('Service apa yang kamu cari?')
@@ -22,21 +24,30 @@ class SelectServiceConversation extends Conversation
                 Button::create('Laptop')->value('Laptop'),
                 Button::create('PC')->value('PC'),
             ]);
-        $this->ask($question, function (Answer $answer) {
-            if ($answer->isInteractiveMessageReply()) {
+
+        return $this->ask($question, function (Answer $answer) {
+            $value = $answer->getValue();
+
+            // Allow typing the exact text or clicking the button
+            if ($answer->isInteractiveMessageReply() || in_array(strtoupper($value), ['HP', 'LAPTOP', 'PC'])) {
+                $service = $answer->isInteractiveMessageReply() ? $value : strtoupper($value);
+
                 $this->bot->userStorage()->save([
-                    'service' => $answer->getValue(),
+                    'service' => $service,
                 ]);
+
+                // Proceed to next conversation
+                $this->bot->startConversation(new BookingConversation());
             } else {
-                return $this->repeat('Layanan yang anda pilih tidak ada di daftar kami.');
+                return $this->repeat('Layanan yang kamu pilih tidak ada di daftar kami. Silakan pilih HP, Laptop, atau PC.');
             }
-            $this->bot->startConversation(new BookingConversation());
         });
     }
+
     /**
      * Start the conversation.
      *
-     * @return mixed
+     * @return void
      */
     public function run()
     {
